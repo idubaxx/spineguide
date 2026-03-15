@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SpineGuide — Understand Your MRI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect x="14" y="2" width="4" height="4" rx="1" fill="#B8860B"/>
+          <rect x="14" y="8" width="4" height="4" rx="1" fill="#C4953A"/>
+          <rect x="14" y="14" width="4" height="4" rx="1" fill="#D4AA70"/>
+          <rect x="14" y="20" width="4" height="4" rx="1" fill="#C4953A"/>
+          <rect x="14" y="26" width="4" height="4" rx="1" fill="#B8860B"/>
+        </svg>
+        <span class="logo-text">SpineGuide</span>
+      </div>
+      <p class="tagline">MRI Report Translator</p>
+    </header>
+
+    <section class="input-section" id="inputSection">
+      <div class="input-card">
+        <div class="input-header">
+          <h1>Understand your<br/><em>spine MRI report</em></h1>
+          <p>Paste your radiology report below. We'll translate it into plain English and show you exactly where in your spine the findings are.</p>
+        </div>
+        <div class="textarea-wrap">
+          <textarea id="reportInput" placeholder="Paste your MRI radiology report here..." rows="10"></textarea>
+          <div class="char-hint" id="charHint">Paste your report above</div>
+        </div>
+        <div class="sample-btn-row">
+          <button class="btn-ghost" id="loadSample">Load sample report</button>
+        </div>
+        <button class="btn-primary" id="analyzeBtn">
+          <span class="btn-text">Analyze My Report</span>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M9 3l6 6-6 6M3 9h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="spine-preview">
+        <svg id="spinePreviewSvg" viewBox="0 0 120 520" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="spine-labels">
+          <div class="region-label cervical">Cervical<br/><small>C1–C7</small></div>
+          <div class="region-label thoracic">Thoracic<br/><small>T1–T12</small></div>
+          <div class="region-label lumbar">Lumbar<br/><small>L1–L5</small></div>
+          <div class="region-label sacral">Sacral<br/><small>S1</small></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="loading-overlay" id="loadingOverlay" style="display:none">
+      <div class="loading-card">
+        <div class="loader-spine">
+          <div class="vertebra-pulse" style="animation-delay:0s"></div>
+          <div class="vertebra-pulse" style="animation-delay:0.15s"></div>
+          <div class="vertebra-pulse" style="animation-delay:0.3s"></div>
+          <div class="vertebra-pulse" style="animation-delay:0.45s"></div>
+          <div class="vertebra-pulse" style="animation-delay:0.6s"></div>
+        </div>
+        <p class="loading-text">Analyzing your report…</p>
+        <p class="loading-sub">Translating medical findings into plain English</p>
+      </div>
+    </div>
+
+    <section class="results-section" id="resultsSection" style="display:none">
+      <div class="results-header">
+        <button class="btn-back" id="backBtn">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          New report
+        </button>
+        <h2>Your MRI Results, Explained</h2>
+      </div>
+      <div class="results-grid">
+        <div class="spine-panel">
+          <div class="spine-panel-header">
+            <h3>Spine Diagram</h3>
+            <p>Affected areas are highlighted</p>
+          </div>
+          <div class="spine-diagram-wrap">
+            <svg id="spineDiagram" viewBox="0 0 160 560" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="spine-legend">
+            <div class="legend-item"><span class="legend-dot normal"></span>Normal</div>
+            <div class="legend-item"><span class="legend-dot mild"></span>Mild</div>
+            <div class="legend-item"><span class="legend-dot moderate"></span>Moderate</div>
+            <div class="legend-item"><span class="legend-dot severe"></span>Severe</div>
+          </div>
+        </div>
+        <div class="findings-panel">
+          <div class="summary-card">
+            <div class="summary-icon">📋</div>
+            <div>
+              <h3>Summary</h3>
+              <p id="summaryText"></p>
+            </div>
+          </div>
+          <div class="key-findings-card" id="keyFindingsCard">
+            <h3>Key Findings</h3>
+            <ul id="keyFindingsList"></ul>
+          </div>
+          <div class="levels-card" id="levelsCard">
+            <h3>Affected Areas</h3>
+            <div id="levelsList"></div>
+          </div>
+          <div class="sections-wrap" id="sectionsWrap"></div>
+          <div class="recommendations-card" id="recommendationsCard">
+            <div class="rec-icon">💡</div>
+            <div>
+              <h3>What This Means for You</h3>
+              <p id="recommendationsText"></p>
+            </div>
+          </div>
+          <div class="disclaimer">
+            <strong>Important:</strong> This translation is for educational purposes only and does not constitute medical advice. Always discuss your results with your doctor.
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="term-tooltip" id="termTooltip" style="display:none"></div>
+  <script src="/static/js/spine.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
